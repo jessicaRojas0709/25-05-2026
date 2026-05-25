@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plan Inteligente · 1500 kcal · Alta Proteína</title>
+<link href="https://fonts.googleapis.com/css2?family=Cabinet+Grotesk:wght@400;500;700;800;900&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F2EFE9; --ink:#1C1A16; --card:#FFFFFF;
+  --green:#2A7A4B; --green-light:#E8F5EE; --green-mid:#4CAF75;
+  --orange:#D4621A; --orange-light:#FDF0E8;
+  --blue:#1A5FA8; --blue-light:#E8F0FB;
+  --purple:#6B3FA0; --purple-light:#F0EBF8;
+  --gold:#B8860B; --gold-light:#FDF6E3;
+  --red:#C0392B; --red-light:#FDECEB;
+  --muted:#7A7060; --border:#E0D8CC;
+  --seg-des:#D4621A;--seg-com:#2A7A4B;--seg-snk:#1A5FA8;--seg-cen:#6B3FA0;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);font-family:'Cabinet Grotesk',sans-serif;color:var(--ink);line-height:1.5;}
+
+/* NAV */
+.nav{position:sticky;top:0;z-index:200;background:var(--ink);display:flex;align-items:stretch;padding:0 24px;overflow-x:auto;border-bottom:2px solid var(--orange);}
+.brand{font-family:'Instrument Serif',serif;font-size:16px;font-style:italic;color:white;padding:13px 20px 13px 0;border-right:1px solid rgba(255,255,255,0.12);margin-right:16px;white-space:nowrap;flex-shrink:0;display:flex;align-items:center;gap:6px;}
+.tab{padding:13px 15px;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,0.4);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;transition:all 0.15s;white-space:nowrap;flex-shrink:0;}
+.tab:hover{color:rgba(255,255,255,0.75);}
+.tab.active{color:var(--orange);border-bottom-color:var(--orange);}
+
+/* PANELS */
+.panel{display:none;max-width:1020px;margin:0 auto;padding:32px 20px 80px;}
+.panel.active{display:block;animation:up 0.2s ease;}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ═══ DASHBOARD PANEL ═══ */
+.dash-title{font-family:'Instrument Serif',serif;font-size:clamp(28px,5vw,44px);font-style:italic;margin-bottom:6px;}
+.dash-subtitle{font-size:13px;color:var(--muted);margin-bottom:28px;}
+
+.progress-hero{background:var(--ink);border-radius:20px;padding:28px 32px;margin-bottom:24px;color:white;display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center;}
+.ph-label{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,0.45);margin-bottom:8px;}
+.ph-value{font-family:'Cabinet Grotesk',sans-serif;font-size:clamp(36px,6vw,56px);font-weight:900;line-height:1;color:white;}
+.ph-sub{font-size:14px;color:rgba(255,255,255,0.6);margin-top:6px;}
+.ph-badges{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;}
+.badge{padding:5px 12px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:0.5px;}
+.b-win{background:rgba(76,175,117,0.2);color:#86EFAC;}
+.b-warn{background:rgba(212,98,26,0.2);color:#FCA97A;}
+.ph-chart{text-align:right;}
+.ph-chart-num{font-family:'Cabinet Grotesk',sans-serif;font-size:28px;font-weight:900;color:var(--green-mid);display:block;}
+.ph-chart-lbl{font-size:11px;color:rgba(255,255,255,0.45);font-family:'JetBrains Mono',monospace;}
+
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:24px;}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 18px;position:relative;overflow:hidden;}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+.kpi.g::before{background:var(--green);}
+.kpi.o::before{background:var(--orange);}
+.kpi.b::before{background:var(--blue);}
+.kpi.p::before{background:var(--purple);}
+.kpi.r::before{background:var(--red);}
+.kpi-label{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:6px;}
+.kpi-value{font-size:26px;font-weight:900;line-height:1;margin-bottom:3px;}
+.kpi-sub{font-size:11px;color:var(--muted);}
+.kpi-arrow{font-size:11px;font-weight:700;margin-left:5px;}
+.up{color:var(--green);} .down{color:var(--red);} .neutral{color:var(--muted);}
+
+.body-map{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px;margin-bottom:24px;}
+.bm-title{font-weight:800;font-size:16px;margin-bottom:4px;}
+.bm-sub{font-size:12px;color:var(--muted);margin-bottom:18px;}
+.bm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;}
+.bm-zone{background:var(--bg);border-radius:10px;padding:12px 14px;}
+.bm-zone-name{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;}
+.bm-bars{display:flex;flex-direction:column;gap:5px;}
+.bm-bar-row{display:flex;align-items:center;gap:8px;font-size:11px;}
+.bm-bar-lbl{width:28px;color:var(--muted);font-family:'JetBrains Mono',monospace;font-size:10px;}
+.bm-bar-track{flex:1;height:6px;background:var(--border);border-radius:3px;overflow:hidden;}
+.bm-bar-fill{height:100%;border-radius:3px;transition:width 0.8s ease;}
+.bm-bar-val{width:32px;text-align:right;font-weight:600;font-size:11px;color:var(--ink);}
+
+.insight-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:24px;}
+@media(max-width:580px){.insight-grid{grid-template-columns:1fr;}}
+.insight{border-radius:14px;padding:18px 20px;}
+.insight.alert{background:var(--red-light);border:1px solid #F5C6C0;}
+.insight.good{background:var(--green-light);border:1px solid #B8E0C8;}
+.insight.info{background:var(--blue-light);border:1px solid #B8D0F0;}
+.insight.tip{background:var(--gold-light);border:1px solid #E0C870;}
+.insight-icon{font-size:22px;margin-bottom:8px;}
+.insight-title{font-weight:800;font-size:14px;margin-bottom:4px;}
+.insight-text{font-size:12px;line-height:1.6;color:var(--muted);}
+.insight.alert .insight-title{color:var(--red);}
+.insight.good .insight-title{color:var(--green);}
+.insight.info .insight-title{color:var(--blue);}
+.insight.tip .insight-title{color:var(--gold);}
+
+/* ═══ DAY PANELS ═══ */
+.day-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:22px;flex-wrap:wrap;}
+.day-label{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:4px;}
+.day-name{font-family:'Instrument Serif',serif;font-size:clamp(26px,5vw,40px);font-style:italic;line-height:1;}
+.day-type{font-size:13px;color:var(--muted);margin-top:4px;font-weight:500;}
+.protein-target{background:var(--orange);color:white;border-radius:12px;padding:14px 18px;text-align:center;flex-shrink:0;}
+.pt-num{font-size:28px;font-weight:900;display:block;line-height:1;}
+.pt-lbl{font-size:10px;letter-spacing:1px;text-transform:uppercase;opacity:0.8;margin-top:2px;}
+
+.day-cols{display:grid;grid-template-columns:1fr 340px;gap:16px;}
+@media(max-width:720px){.day-cols{grid-template-columns:1fr;}}
+
+/* tracker */
+.tbar{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 18px;margin-bottom:14px;}
+.tbar-top{display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);margin-bottom:6px;}
+.tbar-track{height:10px;background:var(--border);border-radius:5px;overflow:hidden;display:flex;}
+.tseg{height:100%;transition:width 0.5s cubic-bezier(0.4,0,0.2,1);}
+.tbar-leg{display:flex;gap:10px;margin-top:8px;flex-wrap:wrap;}
+.tleg{font-size:10px;display:flex;align-items:center;gap:4px;color:var(--muted);transition:all 0.2s;}
+.tleg-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.live-txt{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 16px;font-size:12px;color:var(--muted);display:flex;gap:8px;margin-bottom:14px;}
+
+/* kcal strip */
+.kstrip{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px;}
+.ks{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px;text-align:center;}
+.ks-num{font-size:20px;font-weight:900;display:block;transition:color 0.3s;}
+.ks-lbl{font-size:9px;font-family:'JetBrains Mono',monospace;letter-spacing:1px;color:var(--muted);text-transform:uppercase;margin-top:2px;}
+
+/* protein bar */
+.prot-bar{background:var(--orange-light);border:1px solid #F5C8A0;border-radius:10px;padding:11px 16px;margin-bottom:14px;display:flex;align-items:center;gap:12px;}
+.pb-icon{font-size:18px;flex-shrink:0;}
+.pb-text{flex:1;font-size:12px;color:var(--orange);}
+.pb-text strong{font-size:15px;font-weight:900;display:block;}
+
+/* meal card */
+.mc{background:var(--card);border:1px solid var(--border);border-radius:14px;margin-bottom:10px;overflow:hidden;transition:box-shadow 0.15s;}
+.mc:hover{box-shadow:0 4px 20px rgba(28,26,22,0.1);}
+.mc-top{display:flex;align-items:center;gap:10px;padding:13px 16px;cursor:pointer;border-bottom:1px solid transparent;transition:border-color 0.15s;}
+.mc.open .mc-top{border-bottom-color:var(--border);}
+.mc-em{font-size:22px;flex-shrink:0;}
+.mc-meta{flex:1;}
+.mc-name{font-weight:800;font-size:14px;}
+.mc-sub{font-size:10px;color:var(--muted);margin-top:1px;font-family:'JetBrains Mono',monospace;}
+.mc-right{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex-shrink:0;}
+.mc-kcal{font-size:17px;font-weight:900;color:var(--orange);}
+.mc-prot{font-size:10px;color:var(--green);font-weight:700;font-family:'JetBrains Mono',monospace;}
+.chev{color:var(--muted);font-size:11px;margin-left:6px;transition:transform 0.15s;flex-shrink:0;}
+.mc.open .chev{transform:rotate(180deg);}
+.mc-chk{width:24px;height:24px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer;font-size:11px;transition:all 0.15s;color:var(--muted);margin-left:5px;}
+.mc-chk:hover{border-color:var(--green);}
+.mc.ticked .mc-chk{background:var(--green);border-color:var(--green);color:white;}
+.mc.ticked .mc-name{text-decoration:line-through;opacity:0.4;}
+.mc.ticked{opacity:0.6;}
+.mc-body{display:none;padding:14px 16px 16px;}
+.mc.open .mc-body{display:block;}
+
+.prot-pill{display:inline-flex;align-items:center;gap:4px;background:var(--green-light);color:var(--green);font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:2px 7px;border-radius:4px;margin-bottom:9px;border:1px solid rgba(42,122,75,0.2);}
+.ing{list-style:none;margin-bottom:12px;}
+.ing li{display:flex;justify-content:space-between;align-items:center;font-size:12px;padding:5px 0;border-bottom:1px solid #F5F0E8;gap:8px;}
+.ing li:last-child{border-bottom:none;}
+.ing-n{flex:1;}
+.ing-p{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--green);flex-shrink:0;}
+.ing-k{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--orange);flex-shrink:0;margin-left:6px;}
+.steps-box{background:var(--bg);border-radius:9px;padding:12px 14px;}
+.steps-box h4{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--orange);margin-bottom:8px;}
+.step{display:flex;gap:8px;margin-bottom:6px;font-size:12px;color:var(--muted);line-height:1.5;}
+.step:last-child{margin-bottom:0;}
+.sn{background:var(--orange);color:white;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;flex-shrink:0;margin-top:2px;}
+.tip{margin-top:9px;background:var(--purple-light);border-left:3px solid var(--purple);padding:7px 11px;font-size:11px;color:var(--purple);border-radius:0 6px 6px 0;line-height:1.5;}
+
+/* right col */
+.right-col{display:flex;flex-direction:column;gap:12px;}
+.act-card{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;}
+.act-hd{background:var(--ink);color:white;padding:13px 16px;display:flex;align-items:center;gap:10px;}
+.act-icon{font-size:20px;}
+.act-title{font-weight:800;font-size:14px;flex:1;}
+.act-burn{font-family:'JetBrains Mono',monospace;font-size:12px;color:#FCA97A;}
+.act-body{padding:14px 16px;}
+.act-lbl{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--purple);margin-bottom:8px;}
+.ex-list{list-style:none;}
+.ex-list li{font-size:12px;color:var(--muted);padding:5px 0;border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:2px;}
+.ex-list li:last-child{border-bottom:none;}
+.ex-top{display:flex;justify-content:space-between;gap:8px;}
+.ex-top span{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--ink);white-space:nowrap;}
+.ex-tip{font-size:10px;color:var(--purple);}
+.walk-box{background:var(--green-light);border-radius:10px;padding:12px 14px;display:flex;align-items:center;gap:14px;margin-bottom:10px;}
+.walk-num{font-size:36px;font-weight:900;color:var(--green);line-height:1;}
+.walk-info{font-size:12px;color:var(--muted);line-height:1.6;}
+.walk-info strong{color:var(--ink);display:block;}
+.yoga-box{background:var(--purple-light);border-radius:10px;padding:12px 14px;}
+.yoga-title{font-size:13px;font-weight:700;color:var(--purple);margin-bottom:3px;}
+.yoga-desc{font-size:11px;color:var(--muted);line-height:1.5;}
+.def-box{background:var(--ink);border-radius:12px;padding:14px 16px;color:white;}
+.def-lbl{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,0.4);margin-bottom:10px;}
+.def-row{display:flex;justify-content:space-between;font-size:11px;padding:3px 0;color:rgba(255,255,255,0.5);}
+.def-row span:last-child{color:white;font-weight:600;}
+.def-total{border-top:1px solid rgba(255,255,255,0.1);margin-top:8px;padding-top:8px;display:flex;justify-content:space-between;font-size:14px;font-weight:900;}
+.def-total span:last-child{color:#FCA97A;}
+.rest-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px;text-align:center;}
+</style>
+</head>
+<body>
+<nav class="nav">
+  <div class="brand">💪 Plan Inteligente</div>
+  <div class="tab active" onclick="GO('dash',this)">📊 Mis datos</div>
+  <div class="tab" onclick="GO('lun',this)">💪 Lun</div>
+  <div class="tab" onclick="GO('mar',this)">🚶 Mar</div>
+  <div class="tab" onclick="GO('mie',this)">💪 Mié</div>
+  <div class="tab" onclick="GO('jue',this)">😴 Jue</div>
+  <div class="tab" onclick="GO('vie',this)">💪 Vie</div>
+  <div class="tab" onclick="GO('sab',this)">🚶 Sáb</div>
+  <div class="tab" onclick="GO('dom',this)">😴 Dom</div>
+</nav>
+<div id="app"></div>
+<script>
+// ─── GLOBALS ─────────────────────────────────────────────
+const GOAL=1500, TMB=1645;
+const ST={};
+const SEG={des:'#D4621A',com:'#2A7A4B',snk:'#1A5FA8',cen:'#6B3FA0'};
+const KS=['des','com','snk','cen'];
+const DK={
+  lun:{des:380,com:510,snk:185,cen:420},
+  mar:{des:370,com:500,snk:185,cen:410},
+  mie:{des:380,com:510,snk:185,cen:420},
+  jue:{des:370,com:500,snk:185,cen:410},
+  vie:{des:380,com:510,snk:185,cen:420},
+  sab:{des:370,com:500,snk:185,cen:410},
+  dom:{des:380,com:500,snk:185,cen:410},
+};
+// estimated protein per day (g)
+const DP={lun:128,mar:122,mie:132,jue:120,vie:130,sab:125,dom:120};
+
+function GO(id,el){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  el.classList.add('active');
+}
+function tog(el){el.classList.toggle('open');}
+function tick(e,day,mk){
+  e.stopPropagation();
+  if(!ST[day])ST[day]={};
+  ST[day][mk]=!ST[day][mk];
+  const c=document.getElementById(day+'-c-'+mk),k=document.getElementById(day+'-k-'+mk);
+  if(ST[day][mk]){c.classList.add('ticked');k.style.transform='scale(1.3)';setTimeout(()=>k.style.transform='',180);}
+  else c.classList.remove('ticked');
+  upBar(day);
+}
+function upBar(day){
+  const s=ST[day]||{},k=DK[day];
+  let tot=0;KS.forEach(mk=>{if(s[mk])tot+=k[mk];});
+  const pct=Math.min(100,Math.round(tot/GOAL*100)),over=tot>GOAL;
+  KS.forEach(mk=>{
+    const sg=document.getElementById(day+'-s-'+mk),lg=document.getElementById(day+'-l-'+mk);
+    if(sg)sg.style.width=s[mk]?Math.round(k[mk]/GOAL*100)+'%':'0%';
+    if(lg){lg.style.opacity=s[mk]?'1':'0.4';lg.style.fontWeight=s[mk]?'700':'400';}
+  });
+  const be=document.getElementById(day+'-big');if(be){be.textContent=tot;be.style.color=over?'var(--red)':'var(--ink)';}
+  const le=document.getElementById(day+'-left');if(le)le.textContent=over?'+'+(tot-GOAL)+' sobre meta':(GOAL-tot)+'';
+  const pe=document.getElementById(day+'-pct');if(pe)pe.textContent=pct+'%';
+  const te=document.getElementById(day+'-txt');
+  if(te){const done=KS.every(mk=>s[mk]);const col=over?'var(--red)':'var(--green)';
+    if(tot===0)te.innerHTML='✓ Marca cada comida al terminarla';
+    else if(done)te.innerHTML='🎉 Día completo — <strong style="color:'+col+'">'+tot+' kcal</strong> '+(over?'⚠️ sobre meta':'en déficit ✓');
+    else te.innerHTML='Consumido: <strong style="color:'+col+'">'+tot+' kcal</strong> · quedan '+(GOAL-tot)+' kcal';
+  }
+}
+
+// ─── BUILDERS ────────────────────────────────────────────
+// ing: [name, kcal, protein_g]
+function MC(day,mk,em,name,time,kcal,prot,ings,steps,tip){
+  const iH=ings.map(([n,k,p])=>'<li><span class="ing-n">'+n+'</span>'+(p?'<span class="ing-p">'+p+'g prot</span>':'')+'<span class="ing-k">'+k+'</span></li>').join('');
+  const sH=steps.map((s,i)=>'<div class="step"><div class="sn">'+(i+1)+'</div><span>'+s+'</span></div>').join('');
+  const tH=tip?'<div class="tip">'+tip+'</div>':'';
+  return '<div class="mc" id="'+day+'-c-'+mk+'" onclick="tog(this)"><div class="mc-top"><div class="mc-em">'+em+'</div><div class="mc-meta"><div class="mc-name">'+name+'</div><div class="mc-sub">'+time+'</div></div><div class="mc-right"><div class="mc-kcal">'+kcal+'<small style="font-size:10px;font-weight:400;color:var(--muted)"> kcal</small></div><div class="mc-prot">+'+prot+'g prot</div></div><div class="chev">▼</div><div class="mc-chk" id="'+day+'-k-'+mk+'" onclick="tick(event,\''+day+'\',\''+mk+'\')">✓</div></div><div class="mc-body"><div class="prot-pill">💪 '+prot+'g proteína</div><ul class="ing">'+iH+'</ul><div class="steps-box"><h4>preparación</h4>'+sH+'</div>'+tH+'</div></div>';
+}
+
+function mkBar(day,k){
+  const segs=KS.map(mk=>'<div class="tseg" id="'+day+'-s-'+mk+'" style="width:0%;background:'+SEG[mk]+'"></div>').join('');
+  const legs=KS.map((mk,i)=>{const lb=['Des '+k.des,'Com '+k.com,'Snk '+k.snk,'Cen '+k.cen];return'<div class="tleg" id="'+day+'-l-'+mk+'" style="opacity:0.4"><div class="tleg-dot" style="background:'+SEG[mk]+'"></div>'+lb[i]+'</div>';}).join('');
+  return '<div class="tbar"><div class="tbar-top"><span id="'+day+'-pct">0%</span><span>meta: 1,500 kcal</span></div><div class="tbar-track">'+segs+'</div><div class="tbar-leg">'+legs+'</div></div>';
+}
+function kstrip(day,k,burn){
+  const net=TMB+burn-(k.des+k.com+k.snk+k.cen);
+  return '<div class="kstrip"><div class="ks"><span class="ks-num" id="'+day+'-big" style="color:var(--green)">0</span><div class="ks-lbl">ingeridas</div></div><div class="ks"><span class="ks-num" style="color:var(--red)">~'+burn+'</span><div class="ks-lbl">quemadas</div></div><div class="ks"><span class="ks-num" style="color:var(--green)">~'+net+'</span><div class="ks-lbl">déficit</div></div><div class="ks"><span class="ks-num" id="'+day+'-left" style="color:var(--orange)">'+GOAL+'</span><div class="ks-lbl">disponibles</div></div></div>';
+}
+function protBar(day){
+  const p=DP[day];
+  return '<div class="prot-bar"><div class="pb-icon">🥩</div><div class="pb-text"><strong>~'+p+'g proteína hoy</strong>Meta: 120g mínimo · Anti-sarcopenia</div></div>';
+}
+function SNK(day){
+  return MC(day,'snk','💪','Shake proteico','17:00 · snack fijo',185,24,
+    [['Whey protein vegetal (1 scoop)','120',20],['Leche de soya sin azúcar (250ml)','65',4]],
+    ['Shaker + hielo + canela opcional. 30 segundos.'],null);
+}
+function GYM(day,muscles,exs,burn){
+  const eH=exs.map(([n,s,t])=>'<li><div class="ex-top"><span style="color:var(--ink);font-weight:600">'+n+'</span><span>'+s+'</span></div>'+(t?'<span class="ex-tip">→ '+t+'</span>':'')+'</li>').join('');
+  return '<div class="act-card"><div class="act-hd"><div class="act-icon">🏋️</div><div class="act-title">'+muscles+'</div><div class="act-burn">−~'+burn+' kcal</div></div><div class="act-body"><div class="act-lbl">ejercicios</div><ul class="ex-list">'+eH+'</ul></div></div>';
+}
+function WALK(burn){
+  return '<div class="act-card"><div class="act-hd"><div class="act-icon">🚶</div><div class="act-title">Caminata · 10,000 pasos</div><div class="act-burn">−~'+burn+' kcal</div></div><div class="act-body"><div class="walk-box"><div class="walk-num">10k</div><div class="walk-info"><strong>~80 min · 7–8 km</strong>Ritmo sostenido · quema grasa</div></div></div></div>';
+}
+function YOGA(style,desc){
+  return '<div class="act-card"><div class="act-hd"><div class="act-icon">🧘</div><div class="act-title">Yoga · '+style+'</div><div class="act-burn">−~60 kcal</div></div><div class="act-body"><div class="yoga-box"><div class="yoga-title">'+style+'</div><div class="yoga-desc">'+desc+'</div></div></div></div>';
+}
+function DEF(day,burn,tipo){
+  const k=DK[day],tot=k.des+k.com+k.snk+k.cen,net=TMB+burn-tot;
+  return '<div class="def-box"><div class="def-lbl">déficit del día</div><div class="def-row"><span>TMB + '+tipo+'</span><span>~'+(TMB+burn)+' kcal</span></div><div class="def-row"><span>Plan completo</span><span>~'+tot+' kcal</span></div><div class="def-total"><span>Déficit neto</span><span>~'+net+' kcal</span></div></div>';
+}
+function REST(){
+  return '<div class="rest-card"><div style="font-size:36px;margin-bottom:10px">🛁</div><div style="font-weight:800;font-size:16px;margin-bottom:6px">Descanso activo</div><div style="font-size:12px;color:var(--muted);line-height:1.8">El músculo crece hoy, no en el gym.<br>✓ Hidratación 2L mínimo<br>✓ Dormir 7–8h esta noche<br>✓ Paseo suave 20 min opcional</div></div>';
+}
+
+// ─── MEAL DATA ────────────────────────────────────────────
+const MEALS={
+
+lun:{label:'Lunes',type:'💪 Gym — Espalda + Bíceps + Core',burn:370,
+  des:MC('lun','des','🥣','Yogur griego + avena + plátano','07:30',380,25,
+    [['Yogur griego 0% (200g)','120',18],['Avena en copos (45g)','167',5],['Plátano maduro (1 pza)','90',1],['Nueces (8g)','52',1]],
+    ['Mezcla yogur + avena. Plátano en rodajas + nueces encima.','O prepáralo la noche anterior (overnight oats).'],
+    '⚡ Pre-gym: la combinación yogur + avena da energía sostenida sin pico de insulina. El plátano repone glucógeno.'),
+  com:MC('lun','com','🍗','Pechuga de pollo con lentejas y espinacas','13:30',510,52,
+    [['Pechuga de pollo a la plancha (180g)','198',42],['Lentejas cocidas bote (100g)','100',7],['Espinacas baby salteadas (100g)','23',3],['Aceite de oliva (½ cdita)','20',0],['Arroz blanco (60g seco)','210',4]],
+    ['Arroz: cuece 20 min. Guarda la mitad para mañana.','Pollo: plancha con limón + comino, 5 min/lado.','Saltea espinacas con ajo 2 min. Calienta lentejas con pimentón.','Sirve todo junto.'],
+    '💡 Esta comida sola tiene 52g de proteína — casi la mitad del objetivo diario. Clave anti-sarcopenia.'),
+  cen:MC('lun','cen','🐟','Salmón al horno con boniato y garbanzos','20:30',420,38,
+    [['Salmón fresco (140g)','190',32],['Garbanzos cocidos bote (80g)','112',6],['Boniato (120g)','104',2],['Aceite de oliva (½ cdita)','20',0]],
+    ['Horno 190°C: boniato en dados 25 min, salmón los últimos 15 min con limón.','Garbanzos: sartén 3 min con comino. Sirve junto.'],
+    null),
+  gym:GYM('lun','Espalda + Bíceps + Core',[
+    ['Dominadas asistidas (banda)','4×6–8','Reduce asistencia vs semana anterior'],
+    ['Remo con mancuerna','4×10','Espalda plana, codo pegado al cuerpo'],
+    ['Jalón polea agarre supino','3×12','Más activación bíceps que agarre neutro'],
+    ['Curl bíceps alternado','3×12–15','Sin balanceo — si balanceas, baja peso'],
+    ['Ab wheel rollout','3×8–10','Sal hasta donde controlas la vuelta'],
+    ['Plancha frontal','3×50 seg','Core activado, no hundas caderas'],
+  ],370)},
+
+mar:{label:'Martes',type:'🚶 10k pasos + 🧘 Yoga en casa',burn:480,
+  des:MC('mar','des','🍳','Tostada con huevo, aguacate y salmón ahumado','08:00',370,28,
+    [['Pan integral (2 rebanadas)','140',6],['Huevo a la plancha (1 pza)','75',6],['Salmón ahumado (50g)','75',10],['Aguacate (¼ pza)','80',1]],
+    ['Tuesta el pan. Aguacate aplastado con sal + limón.','Huevo a la plancha. Pan + aguacate + huevo + salmón encima.'],
+    null),
+  com:MC('mar','com','🍗','Arroz del lunes con pollo y soya texturizada','13:30',500,50,
+    [['Arroz guardado (~190g cocido)','230',4],['Pechuga de pollo (130g)','143',30],['Soya texturizada hidratada (40g seca)','140',20],['Pisto Mercadona (¼ bote)','40',1],['Aceite (½ cdita)','20',0]],
+    ['Hidrata la soya 10 min en agua caliente. Escurre.','Saltea pollo + soya con pisto, 6 min.','Calienta el arroz en sartén. Mezcla todo.'],
+    '💡 Soya texturizada seca tiene ~50g proteína/100g. Con el pollo en esta comida llegas a 50g de proteína — récord del día.'),
+  cen:MC('mar','cen','🫘','Tofu salteado con lentejas y zanahoria','20:30',410,28,
+    [['Tofu firme (160g)','115',16],['Lentejas cocidas bote (120g)','120',10],['Zanahoria en juliana (150g)','52',1],['Salsa de soja (1 cda)','10',1],['Aceite sésamo (½ cdita)','20',0]],
+    ['Tofu en dados, sartén caliente SIN mover 2 min para que dore. Luego voltear.','Añade zanahoria 4 min. Lentejas escurridas + soja, 2 min más.'],
+    '💡 Post-caminata: proteína completa + carbos para recuperar. El tofu necesita dorarse bien — paciencia los primeros 2 min.'),
+  walk:true,yoga:'Yin Yoga · Caderas y recuperación','YouTube: "Yin Yoga 30 min caderas" — Adriene o Boho Beautiful. Post-caminata perfecto.'},
+
+mie:{label:'Miércoles',type:'💪 Gym — Cuádriceps + Glúteos',burn:360,
+  des:MC('mie','des','🥣','Overnight oats con frutos rojos y yogur','07:30',380,24,
+    [['Yogur griego 0% (150g)','90',13],['Avena en copos (40g)','148',5],['Leche de soya (60ml)','16',2],['Frutos rojos (100g)','50',1],['Miel (1 cdita)','25',0]],
+    ['NOCHE ANTERIOR: avena + yogur + soya en tarro. Nevera.','Mañana: frutos rojos encima. Come del tarro sin cocinar nada.'],
+    '⚡ Pre-gym pierna: carbohidratos de liberación lenta. Perfectos para sentadilla y hip thrust.'),
+  com:MC('mie','com','🍗','Pechuga de pollo con garbanzos y pisto','13:30',510,55,
+    [['Pechuga de pollo (180g)','198',42],['Garbanzos cocidos bote (130g)','182',9],['Pisto Mercadona (½ bote)','80',2],['Arroz blanco (55g seco)','193',4],['Aceite (½ cdita)','20',0]],
+    ['Cuece arroz 20 min (guarda la mitad para jueves/viernes).','Pollo a la plancha. Garbanzos + pisto en sartén 4 min.','Sirve pollo sobre arroz + garbanzos.'],
+    null),
+  cen:MC('mie','cen','🐟','Merluza al vapor con boniato y espinacas','20:30',420,36,
+    [['Merluza lomos (160g)','138',30],['Boniato (140g)','121',2],['Espinacas baby (100g)','23',3],['Aceite de oliva (½ cdita)','20',0],['Limón + perejil','0',0]],
+    ['Boniato al micro 10 min o horno 25 min.','Merluza al vapor 8 min o micro con film 4 min.','Espinacas salteadas 2 min. Limón y perejil.'],
+    null),
+  gym:GYM('mie','Cuádriceps + Glúteos',[
+    ['Sentadilla Smith','4×10','Sube ½–1 kg respecto a la semana pasada si completas todas las reps'],
+    ['Leg press','4×12','Pies anchura caderas, sin bloquear rodillas arriba'],
+    ['Hip thrust barra','4×12','Aprieta glúteos 1 seg arriba — calidad sobre cantidad'],
+    ['Extensión cuádriceps máquina','3×15','Controlado, sin rebote en la bajada'],
+    ['Zancadas con mancuerna','3×10/pierna','Paso largo, rodilla trasera cerca del suelo'],
+    ['Nordic curl negativo','3×5','5 seg bajando — prevención lesión isquios, no saltar'],
+  ],360)},
+
+jue:{label:'Jueves',type:'😴 Descanso activo',burn:150,
+  des:MC('jue','des','🥣','Yogur griego con avena y fruta','08:30',370,22,
+    [['Yogur griego 0% (200g)','120',18],['Avena en copos (35g)','130',4],['Pera o manzana (1 pza)','85',0],['Nueces (10g)','65',1]],
+    ['Mezcla yogur + avena. Fruta troceada + nueces encima.','Día de descanso: sin prisas.'],null),
+  com:MC('jue','com','🍗','Arroz del miércoles con pollo y lentejas','13:30',500,50,
+    [['Arroz guardado (~180g cocido)','218',4],['Pechuga de pollo (150g)','165',35],['Lentejas cocidas bote (100g)','100',7],['Espinacas (80g)','18',3],['Pisto (¼ bote)','40',1],['Aceite (½ cdita)','20',0]],
+    ['Calienta el arroz en sartén con agua.','Pollo en tiras, saltea 5 min. Añade lentejas + espinacas + pisto, 3 min.','Mezcla con el arroz.'],
+    null),
+  cen:MC('jue','cen','🫘','Tofu con soya texturizada y zanahoria','20:30',410,38,
+    [['Tofu firme (130g)','94',13],['Soya texturizada hidratada (35g seca)','122',17],['Zanahoria (150g)','52',1],['Salsa de soja (1 cda)','10',1],['Aceite sésamo (½ cdita)','20',0],['Arroz (50g seco)','175',3]],
+    ['Hidrata soya 10 min. Cuece arroz.','Dora el tofu 5 min. Añade soya + zanahoria + soja. 4 min más.','Sirve sobre el arroz.'],
+    '💡 Día de descanso: la proteína es igualmente importante — el músculo se reconstruye HOY.'),
+  gym:null},
+
+vie:{label:'Viernes',type:'💪 Gym — Isquios + Glúteos + Hombros',burn:360,
+  des:MC('vie','des','🍳','Tortitas de avena, plátano y huevo','07:30',380,18,
+    [['Avena en copos (45g)','167',5],['Plátano (1 pza)','90',1],['Huevo (1 pza)','75',6],['Huevo clara (2 pzas)','34',6],['Miel (½ cdita)','15',0]],
+    ['Tritura avena + plátano + huevo entero + claras.','Cuaja 4–5 tortitas en sartén antiadherente, 2 min/lado.','Miel por encima.'],
+    '⚡ Añadí 2 claras extra: mismas calorías, +6g proteína. Pequeño truco grande impacto.'),
+  com:MC('vie','com','🐟','Salmón con garbanzos, soya y pisto','13:30',510,52,
+    [['Salmón fresco (150g)','203',34],['Garbanzos cocidos bote (100g)','140',7],['Soya texturizada hidratada (30g seca)','105',15],['Pisto Mercadona (¼ bote)','40',1],['Arroz (50g seco)','175',4]],
+    ['Cuece arroz 20 min (guarda mitad para el finde).','Hidrata soya. Calienta garbanzos + soya + pisto en sartén.','Salmón a la plancha 4 min/lado. Sirve todo.'],
+    null),
+  cen:MC('vie','cen','🍗','Pechuga de pollo con pasta de lentejas','20:30',420,48,
+    [['Pechuga de pollo (160g)','176',38],['Pasta de lentejas o garbanzos (60g seco)','198',13],['Tomate cherry (100g)','18',1],['Aceite de oliva (½ cdita)','20',0],['Limón + orégano','0',0]],
+    ['Cuece la pasta de lentejas 8 min.','Pollo a la plancha. Mezcla pasta + cherry + aceite + orégano.','Pollo encima.'],
+    null),
+  gym:GYM('vie','Isquios + Glúteos + Hombros',[
+    ['Peso muerto rumano mancuernas','4×10','Espalda neutra, siente el estiramiento en isquios'],
+    ['Hip thrust en banco','4×12','Sin barra: mancuerna en cadera, aprieta arriba'],
+    ['Curl isquios máquina','3×12','2 seg en la bajada — eccéntrico es clave'],
+    ['Press militar mancuernas (sentada)','3×10','Core activo, no arquees la espalda baja'],
+    ['Elevaciones laterales','3×15','Codos ligeramente flexionados, sin impulso'],
+    ['Nordic curl negativo','3×5','El ejercicio más efectivo para prevenir lesiones de isquios'],
+  ],360)},
+
+sab:{label:'Sábado',type:'🚶 10k pasos + 🧘 Yoga en casa',burn:480,
+  des:MC('sab','des','🥣','Yogur con copos de arroz y fruta','09:00',370,20,
+    [['Yogur griego 0% (200g)','120',18],['Copos de arroz (35g)','130',2],['Papaya o mango (120g)','72',1],['Nueces (10g)','65',1]],
+    ['Yogur + copos + fruta + nueces. Sin cocinar.'],
+    '🍑 La papaya tiene papaína — enzima digestiva natural. Excelente para el intestino.'),
+  com:MC('sab','com','🍗','Arroz del viernes con pollo y soya texturizada','13:30',500,52,
+    [['Arroz guardado (~170g cocido)','205',4],['Pechuga de pollo (150g)','165',35],['Soya texturizada hidratada (35g seca)','122',17],['Pimiento + cebolla (150g)','50',2],['Salsa de soja (1 cda)','10',1]],
+    ['Hidrata la soya. Saltea pollo + pimiento + cebolla 6 min.','Añade la soya y soja, 3 min. Mezcla con el arroz calentado.'],
+    '💡 Antes de los 10k: carga bien los carbohidratos de esta comida.'),
+  cen:MC('sab','cen','🐟','Atún con garbanzos y boniato','20:30',410,38,
+    [['Atún en agua (2 latas, ~160g)','160',36],['Garbanzos cocidos bote (80g)','112',6'],['Boniato cocido (120g)','104',2],['Aceite de oliva (½ cdita)','20',0],['Limón + comino','0',0]],
+    ['Calienta garbanzos + boniato en sartén 4 min con comino.','Añade atún escurrido al final. Limón por encima.'],
+    null),
+  walk:true,yoga:'Yoga Flow · Movilidad completa','YouTube: "Yoga Flow movilidad 35 min" — columna, caderas y hombros. Post-caminata ideal.'},
+
+dom:{label:'Domingo',type:'😴 Descanso — recarga para la semana',burn:150,
+  des:MC('dom','des','🥣','Overnight oats completo','09:30',380,24,
+    [['Yogur griego (150g)','90',13],['Avena (40g)','148',5],['Leche soya (60ml)','16',2],['Fruta variada (120g)','72',1],['Nueces (10g)','65',1]],
+    ['Preparado el sábado por la noche. Fruta y nueces al servir.'],null),
+  com:MC('dom','com','🍗','Pollo al horno con patata y verdura','14:00',500,42,
+    [['Muslo de pollo sin piel (170g)','213',34],['Patata en gajos (150g)','120',3],['Pimiento + cebolla (150g)','55',2],['Aceite de oliva (½ cda)','40',0],['Tomillo + romero','0',0]],
+    ['Horno 200°C: todo en bandeja con aceite y hierbas, 40 min. Dale la vuelta al pollo a mitad.'],
+    '🌿 El domingo con tiempo: la comida al horno más fácil del mundo. 5 min de preparación, 40 min de horno.'),
+  cen:MC('dom','cen','🫘','Tofu con lentejas, espinacas y arroz','20:00',410,36,
+    [['Tofu firme (150g)','108',16],['Lentejas cocidas bote (100g)','100',7],['Espinacas baby (100g)','23',3],['Arroz blanco (60g seco)','210',4],['Aceite de oliva (½ cdita)','20',0]],
+    ['Cuece el arroz. Dora el tofu en dados 5 min.','Añade lentejas + espinacas + comino, 3 min.','Sirve sobre el arroz.'],
+    null),
+  gym:null},
+};
+
+// ─── BUILD DAY PANELS ────────────────────────────────────
+const app=document.getElementById('app');
+
+Object.entries(MEALS).forEach(([id,d])=>{
+  const k=DK[id];
+  const panel=document.createElement('div');
+  panel.className='panel';panel.id='tab-'+id;
+
+  const hdr='<div class="day-hd"><div><div class="day-label">'+d.label.toUpperCase()+' · '+d.type+'</div><div class="day-name"><em>'+d.label+'</em></div><div class="day-type">'+d.type+'</div></div><div class="protein-target"><span class="pt-num">~'+DP[id]+'g</span><div class="pt-lbl">proteína hoy</div></div></div>';
+
+  const foodLeft='<div>'+kstrip(id,k,d.burn)+mkBar(id,k)+protBar(id)+d.des+d.com+SNK(id)+d.cen+'<div class="live-txt"><span id="'+id+'-txt">✓ Marca cada comida al terminarla</span></div></div>';
+
+  let rightParts=[];
+  if(d.gym)rightParts.push(d.gym);
+  if(d.walk){rightParts.push(WALK(420));rightParts.push(YOGA(d.yoga,d['yoga'+'']));}
+  if(!d.gym&&!d.walk)rightParts.push(REST());
+  rightParts.push(DEF(id,d.burn,d.walk?'Caminata':d.gym?'Gym':'Descanso'));
+
+  panel.innerHTML=hdr+'<div class="day-cols">'+foodLeft+'<div class="right-col">'+rightParts.join('')+'</div></div>';
+  app.appendChild(panel);
+});
+
+// ─── BUILD DASHBOARD ─────────────────────────────────────
+const dash=document.createElement('div');
+dash.className='panel active';dash.id='tab-dash';
+
+// Body map bars - max values for scaling
+const zones=[
+  {name:'Tronco',peso:47.5,mg:18,mlg:29.5,mm:28},
+  {name:'Brazo Izq',peso:4.7,mg:2.2,mlg:2.5,mm:2.4},
+  {name:'Brazo Der',peso:4.6,mg:2.1,mlg:2.5,mm:2.4},
+  {name:'Pierna Izq',peso:15.6,mg:6.3,mlg:9.3,mm:8.8},
+  {name:'Pierna Der',peso:15.9,mg:6.5,mlg:9.4,mm:8.9},
+];
+function bmZone(z){
+  const maxPeso=50;
+  function bar(val,max,color){
+    const w=Math.round(val/max*100);
+    return '<div class="bm-bar-track"><div class="bm-bar-fill" style="width:'+w+'%;background:'+color+'"></div></div>';
+  }
+  return '<div class="bm-zone"><div class="bm-zone-name">'+z.name+'</div><div class="bm-bars">'+
+    '<div class="bm-bar-row"><span class="bm-bar-lbl">Peso</span>'+bar(z.peso,maxPeso,'#1C1A16')+'<span class="bm-bar-val">'+z.peso+'</span></div>'+
+    '<div class="bm-bar-row"><span class="bm-bar-lbl">MG</span>'+bar(z.mg,maxPeso,'#D4621A')+'<span class="bm-bar-val">'+z.mg+'</span></div>'+
+    '<div class="bm-bar-row"><span class="bm-bar-lbl">MLG</span>'+bar(z.mlg,maxPeso,'#2A7A4B')+'<span class="bm-bar-val">'+z.mlg+'</span></div>'+
+    '<div class="bm-bar-row"><span class="bm-bar-lbl">MM</span>'+bar(z.mm,maxPeso,'#1A5FA8')+'<span class="bm-bar-val">'+z.mm+'</span></div>'+
+    '</div></div>';
+}
+
+dash.innerHTML=`
+<div class="dash-title">Tus datos de <em>composición corporal</em></div>
+<div class="dash-subtitle">Medición: 18 mar → 25 may 2026 · Nutrióloga</div>
+
+<div class="progress-hero">
+  <div>
+    <div class="ph-label">Progreso total desde febrero</div>
+    <div class="ph-value">−3.7 kg</div>
+    <div class="ph-sub">De 92 kg → 88.3 kg · <strong style="color:#86EFAC">−3.6 kg de grasa pura</strong></div>
+    <div class="ph-badges">
+      <span class="badge b-win">✓ Grasa visceral 13 → 7</span>
+      <span class="badge b-win">✓ TMB subió +71 kcal</span>
+      <span class="badge b-warn">⚠ Sarcopenia: vigilar</span>
+      <span class="badge b-warn">⚠ Proteína 12.3% (baja)</span>
+    </div>
+  </div>
+  <div class="ph-chart">
+    <span class="ph-chart-num">−3.6 kg</span>
+    <div class="ph-chart-lbl">grasa perdida</div>
+    <div style="margin-top:12px"><span class="ph-chart-num" style="font-size:20px;color:#FCA97A">46</span><div class="ph-chart-lbl">edad metab.</div></div>
+  </div>
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi o"><div class="kpi-label">Peso actual</div><div class="kpi-value">88.3<span style="font-size:14px;font-weight:400"> kg</span></div><div class="kpi-sub">↓ 1.1 kg desde marzo</div></div>
+  <div class="kpi r"><div class="kpi-label">Masa grasa</div><div class="kpi-value">39.8<span style="font-size:14px;font-weight:400">%</span></div><div class="kpi-sub">35.1 kg · objetivo: &lt;35%<span class="kpi-arrow down"> ↓</span></div></div>
+  <div class="kpi g"><div class="kpi-label">Masa muscular</div><div class="kpi-value">50.5<span style="font-size:14px;font-weight:400"> kg</span></div><div class="kpi-sub">Mantener y aumentar<span class="kpi-arrow up"> ↑</span></div></div>
+  <div class="kpi g"><div class="kpi-label">Grasa visceral</div><div class="kpi-value">7<span style="font-size:14px;font-weight:400"> índice</span></div><div class="kpi-sub">Era 13 · ¡Gran mejora!<span class="kpi-arrow up"> ↑</span></div></div>
+  <div class="kpi p"><div class="kpi-label">Calidad muscular</div><div class="kpi-value">58<span style="font-size:14px;font-weight:400">/100</span></div><div class="kpi-sub">Objetivo &gt;70 con gym</div></div>
+  <div class="kpi r"><div class="kpi-label">Sarcopenia</div><div class="kpi-value">7.9<span style="font-size:14px;font-weight:400"> índice</span></div><div class="kpi-sub">Alerta moderada — prioridad</div></div>
+  <div class="kpi b"><div class="kpi-label">TMB</div><div class="kpi-value">1,645<span style="font-size:14px;font-weight:400"> kcal</span></div><div class="kpi-sub">Subió +71 · más músculo = más metabolismo<span class="kpi-arrow up"> ↑</span></div></div>
+  <div class="kpi b"><div class="kpi-label">Agua corporal</div><div class="kpi-value">43.3<span style="font-size:14px;font-weight:400">%</span></div><div class="kpi-sub">Ligeramente baja — bebe más</div></div>
+  <div class="kpi r"><div class="kpi-label">Proteína corporal</div><div class="kpi-value">12.3<span style="font-size:14px;font-weight:400">%</span></div><div class="kpi-sub">Baja (normal: 14–17%) — prioridad<span class="kpi-arrow down"> ↓</span></div></div>
+</div>
+
+<div class="body-map">
+  <div class="bm-title">Composición por zona corporal</div>
+  <div class="bm-sub">MG = Masa Grasa · MLG = Masa Libre de Grasa · MM = Masa Muscular (kg)</div>
+  <div class="bm-grid">${zones.map(bmZone).join('')}</div>
+</div>
+
+<div class="insight-grid">
+  <div class="insight alert">
+    <div class="insight-icon">⚠️</div>
+    <div class="insight-title">Riesgo de sarcopenia (7.9)</div>
+    <div class="insight-text">Tu índice está en zona de alerta. Significa que podrías perder músculo más rápido de lo que lo ganas. La solución es doble: <strong>proteína ≥120g/día</strong> y <strong>gym con sobrecarga progresiva</strong>. Este plan lo prioriza.</div>
+  </div>
+  <div class="insight good">
+    <div class="insight-icon">🎉</div>
+    <div class="insight-title">Grasa visceral 13 → 7</div>
+    <div class="insight-text">Este es el cambio más importante de todos. La grasa visceral (alrededor de los órganos) es la más peligrosa. Bajaste de zona de riesgo a zona normal. Tu riesgo cardiovascular y metabólico ha bajado drásticamente.</div>
+  </div>
+  <div class="insight info">
+    <div class="insight-icon">📏</div>
+    <div class="insight-title">¿Por qué subieron los perímetros?</div>
+    <div class="insight-text">Perdiste grasa pero ganaste músculo. El músculo pesa más por volumen que la grasa. Si el músculo ganado supera la grasa perdida en esa zona, el perímetro sube temporalmente. Es una señal positiva — seguirá bajando.</div>
+  </div>
+  <div class="insight tip">
+    <div class="insight-icon">💧</div>
+    <div class="insight-title">Agua corporal 43.3% (baja)</div>
+    <div class="insight-text">Lo normal en mujeres es 45–60%. Hidratación insuficiente reduce el rendimiento muscular, ralentiza el metabolismo y puede confundirse con hambre. Meta: <strong>2.5L de agua al día mínimo</strong>. Empieza con un vaso al levantarte.</div>
+  </div>
+</div>
+
+<div style="background:var(--ink);border-radius:16px;padding:22px 26px;color:white;margin-top:8px;">
+  <div style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;color:rgba(255,255,255,0.4);margin-bottom:14px;">PLAN DE ATAQUE · ESTA SEMANA</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+    <div style="background:rgba(255,255,255,0.06);border-radius:10px;padding:14px;">
+      <div style="font-size:13px;font-weight:700;color:#86EFAC;margin-bottom:6px;">🍽️ Dieta</div>
+      <div style="font-size:12px;color:rgba(255,255,255,0.6);line-height:1.7">Meta: 1,500 kcal/día<br>Proteína: ≥120g/día<br>Proteínas: pollo, pescado, tofu, soya, lentejas, garbanzos, yogur<br>Déficit: ~800–1,000 kcal días activos</div>
+    </div>
+    <div style="background:rgba(255,255,255,0.06);border-radius:10px;padding:14px;">
+      <div style="font-size:13px;font-weight:700;color:#FCA97A;margin-bottom:6px;">🏋️ Ejercicio</div>
+      <div style="font-size:12px;color:rgba(255,255,255,0.6);line-height:1.7">Gym: lun / mié / vie (3 días)<br>Caminata 10k: mar / sáb<br>Yoga: mar / sáb (en casa)<br>Descanso: jue / dom</div>
+    </div>
+  </div>
+</div>`;
+app.appendChild(dash);
+
+// Yoga fix for days with walk
+document.querySelectorAll('.right-col').forEach(col=>{});
+</script>
+</body>
+</html>
